@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2027–28 tuition calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style id="css">
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f0c0c);--ink:light-dark(#16171c,#f1eeee);--mute:light-dark(#5a5f6b,#b0a8a8);--line:light-dark(#e2dfe0,#332b2b);--soft:light-dark(#f6f3f3,#1c1717);--p:var(--brand,#1f6473);--p2:var(--brand2,#3a4654);--on:#fff;--ok:light-dark(#00804a,#3ccf8e);--warn:light-dark(#8a5a00,#ffcf4d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+button,input,textarea,select{font:inherit;color:inherit}
+h1,h2,h3{line-height:1.1;margin:0}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{background:var(--p);color:var(--on);border-bottom:6px solid var(--p2)}
+header.top .school{font-weight:600;opacity:.92;display:flex;align-items:center;gap:12px}
+header.top .school img{height:56px;width:auto;background:#fff;border-radius:8px;padding:4px}
+header.top h1{font-size:clamp(32px,5vw,50px);font-weight:800;margin:.15em 0 .25em}
+header.top p{margin:0;max-width:62ch;opacity:.95}
+.sample{background:light-dark(#fff4d6,#3a2f10);color:light-dark(#5b4300,#ffe3a0);padding:10px max(5vw,16px);font-size:15px}
+.grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.q{padding:22px 0;border-bottom:1px solid var(--line)}
+.q:first-child{padding-top:0}
+.q h2{font-size:21px;font-weight:800;display:flex;gap:12px}
+.q h2 .n{flex:none;width:32px;height:32px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font-size:15px}
+.q.done h2 .n{background:var(--p);color:var(--on)}
+.q .help{color:var(--mute);margin:6px 0 0 44px;white-space:pre-line}
+.opts{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 0 44px}
+.kid{margin:16px 0 0 44px}
+.kid .opts{margin:8px 0 0}
+.kid b{font-size:15px}
+.lines li.tot{border-top:2px solid var(--p2);font-weight:800}
+.ph{margin:12px 0 0;padding:10px 12px;border:2px dashed var(--warn);border-radius:10px;font-size:14px}
+.inote{color:var(--mute);font-size:14px;margin:12px 0 0 44px;white-space:pre-line}
+.opt{min-height:46px;padding:8px 20px;border-radius:999px;border:2px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.opt:hover{border-color:var(--p)}
+.opt[aria-pressed=true]{background:var(--p);border-color:var(--p);color:var(--on)}
+.opt:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid light-dark(#3a4654,#4aeadc);outline-offset:2px}
+.ohelp{margin:12px 0 0 44px;padding:12px 14px;background:var(--soft);border-radius:10px;white-space:pre-line}
+.ref{margin:10px 0 0 44px}
+.ref summary{cursor:pointer;font-weight:600;color:var(--p2);min-height:44px;display:flex;align-items:center}
+:root[data-theme=dark] .ref summary{color:var(--ink)}
+.ref table{border-collapse:collapse;font-size:15px;margin-top:6px}
+.ref th,.ref td{padding:6px 12px;border-bottom:1px solid var(--line);text-align:start}
+.ref th{font-size:13px;color:var(--mute)}
+.result{position:sticky;top:16px;border:2px solid var(--p2);border-radius:18px;padding:clamp(20px,3vw,32px);background:var(--bg)}
+.result .lbl{font-weight:600;color:var(--mute)}
+.result .amt{font-size:clamp(48px,7vw,72px);font-weight:800;line-height:1;margin:8px 0 4px;color:var(--p2)}
+:root[data-theme=dark] .result .amt{color:var(--ink)}
+.result .unit{color:var(--mute)}
+.result .wait{font-size:20px;font-weight:600;margin:10px 0}
+.bar{height:10px;border-radius:5px;background:var(--soft);overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--p)}
+.lines{list-style:none;padding:0;margin:18px 0 0;font-size:15px}
+.lines li{display:grid;grid-template-columns:1fr auto;gap:2px 16px;padding:8px 0;border-top:1px solid var(--line)}
+.lines li span{color:var(--mute);font-size:14px;grid-column:1}
+.lines li b{grid-row:1/3;grid-column:2;align-self:center;font-weight:800}
+.lines li.tbd b{color:var(--warn)}
+.opps{margin-top:18px}
+.opps h3{font-size:17px;margin-bottom:6px}
+.opp{padding:12px 14px;background:var(--soft);border-radius:10px;margin-top:8px;border-inline-start:4px solid var(--p2)}
+.opp strong{display:block}
+.opp p{margin:4px 0 0;white-space:pre-line;font-size:15px}
+.opp a{color:inherit;font-weight:600}
+.reset{margin-top:16px;background:none;border:0;padding:10px 0;color:var(--p);font-weight:600;cursor:pointer;text-decoration:underline}
+:root[data-theme=dark] .reset{color:var(--ink)}
+footer.fine{color:var(--mute);font-size:14px;white-space:pre-line;border-top:1px solid var(--line)}
+/* admin */
+.abar{position:sticky;top:0;z-index:5;background:light-dark(#16171c,#050404);color:#fff;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px max(5vw,16px)}
+.abar .sp{flex:1}
+.abar button,.btn{min-height:44px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:600;cursor:pointer}
+.abar button{background:transparent;color:#fff;border-color:#4a4f5a}
+.abar button[aria-pressed=true]{background:#fff;color:#16171c}
+.abar .pri,.btn.pri{background:var(--p);border-color:var(--p);color:#fff}
+.abar .st{font-size:14px;opacity:.85}
+.btn:disabled,.abar button:disabled,.ib:disabled{opacity:.45;cursor:default}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:2px solid var(--line);margin-bottom:20px}
+.tabs button{border:0;background:none;padding:10px 14px;min-height:44px;font-weight:600;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--p)}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:16px;background:var(--bg)}
+.card h3{font-size:17px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.card h3 .sp{flex:1}
+label.f,div.f{display:block;margin-top:12px;font-weight:600;font-size:14px}
+label.f input,label.f textarea,label.f select{display:block;width:100%;margin-top:4px;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+textarea{resize:vertical;min-height:64px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) auto;gap:8px;align-items:start;margin-top:8px}
+.orow input,.orow textarea{padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%;font-size:16px}
+.orow textarea{min-height:44px}
+.ib{min-width:44px;min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-weight:600}
+.ib.del{color:light-dark(#b3261e,#ff8a80)}
+.muted{color:var(--mute);font-size:14px}
+.scroll{overflow-x:auto}
+table.mx{border-collapse:collapse;width:100%;font-size:15px}
+table.mx th,table.mx td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:start;vertical-align:middle}
+table.mx th{font-size:13px;color:var(--mute);font-weight:600}
+table.mx th[scope=row]{color:var(--ink);font-size:15px;white-space:nowrap}
+table.mx input{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;width:110px;text-align:end}
+table.mx input.e{border-style:dashed}
+table.aid input{width:84px}table.aid input.nm{width:210px;text-align:start}table.aid select{padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);min-height:42px}
+.chk{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.chk label{display:flex;gap:8px;align-items:center;min-height:44px;font-weight:400}
+.chk input{width:22px;height:22px;margin:0}
+.dlg{position:fixed;inset:0;background:#0008;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg>div{background:var(--bg);border-radius:14px;padding:20px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+.dlg textarea{width:100%;min-height:240px;font:13px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--soft)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+@media(max-width:600px){.abar{position:static}.q .help,.opts,.kid,.ohelp,.ref,.inote{margin-inline-start:0}.orow{grid-template-columns:minmax(0,1fr) auto!important}.orow textarea{grid-column:1/-1}}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<div id="root"><div class="band"><p>Loading the tuition calculator…</p></div></div>
+<script id="cfg" type="application/json">
+{"v":2,"school":"Test Catholic School","title":"2027–28 tuition calculator","intro":"Answer a few questions to see your estimated tuition for the 2027–28 school year.","unit":"estimated tuition for the 2027–28 school year","color":"#1f6473","color2":"#3a4654","logo":"","sample":true,"footer":"This is only an estimate based on the information you supplied and is not a guarantee of final tuition. Tuition rates and aid amounts are sample figures. Fees are not included.\nQuestions? Contact the school office.","questions":[{"id":"qpar","role":"rate","text":"Is your family an active, registered member of a Catholic parish?","help":"Registered parishioners pay the Catholic rate.","options":[{"id":"cath","label":"Yes","rowLabel":"Catholic","help":"","grant":{"name":"Parish grant","amount":2500,"per":"child"}},{"id":"noncath","label":"No","rowLabel":"Non-Catholic","help":""}],"table":""},{"id":"qinc","role":"income","text":"What is your household size and income?","help":"Count parents or legal guardians and all of their children who live with you, including children who won't attend the school.","adultsAsk":"Adults (18 and older)","kidsAsk":"Children (under 18)","marriedAsk":"Are the parents or guardians married?","incomeAsk":"Yearly household income before taxes","note":"","maxAdults":4,"maxKids":8,"choice":{"first":35112,"each":12496,"married":7000,"grades":["el","ms","hs"],"name":"Wisconsin Parental Choice Program"},"poverty":{"2":[22190],"3":[25913,25938],"4":[33750,32649,32762],"5":[40628,39384,38421,37833],"6":[46242,45289,44376,43018,42213],"7":[53328,52187,51392,49911,48183,46287],"8":[59796,58720,57777,56439,54740,52972,52523],"9":[71647,70694,69894,68581,66774,65139,64734,62241]},"aidPlaceholder":true,"aid":[{"id":"aidgrant","name":"Tuition assistance grant","unit":"pct","amounts":{"inc300":95,"inc375":70,"inc450":50,"inc600":30,"inc800":10,"incover":""}},{"id":"aidschol","name":"Scholarship","unit":"amt","amounts":{"inc300":600,"inc375":600,"inc450":600,"inc600":600,"inc800":600,"incover":600}}],"options":[{"id":"incyes","kind":"choice","pct":220,"label":"","rowLabel":"","help":""},{"id":"inc300","kind":"pct","pct":300,"label":"","rowLabel":"","help":""},{"id":"inc375","kind":"pct","pct":375,"label":"","rowLabel":"","help":""},{"id":"inc450","kind":"pct","pct":450,"label":"","rowLabel":"","help":""},{"id":"inc600","kind":"pct","pct":600,"label":"","rowLabel":"","help":""},{"id":"inc800","kind":"pct","pct":800,"label":"","rowLabel":"","help":""},{"id":"incover","kind":"over","label":"","rowLabel":"","help":""},{"id":"incns","label":"Not sure","rowLabel":"","help":"Contact the school office and they can help you check.","kind":"ns"}],"table":"","aidNote":"All financial aid depends on completing a financial aid application."}],"kids":{"ask":"How many children will attend our school?","help":"","max":6,"gradeAsk":"Grade level","order":"oldest","grades":[{"id":"k3a","label":"3K (2 days per week)"},{"id":"k3b","label":"3K (3 days per week)"},{"id":"el","label":"Elementary (4K–4)"},{"id":"ms","label":"Middle School (5–8)"},{"id":"hs","label":"High School (9–12)"}],"tiers":["First","Second","Third","Additional"]},"rates":{"0|cath":{"k3a":2100,"k3b":2910,"el":4020,"ms":4420,"hs":6810},"0|noncath":{"k3a":"","k3b":"","el":4520,"ms":4920,"hs":7310},"1|cath":{"k3a":1890,"k3b":2610,"el":3620,"ms":4020,"hs":6410},"1|noncath":{"k3a":"","k3b":"","el":4120,"ms":4520,"hs":6910},"2|cath":{"k3a":1700,"k3b":2360,"el":3220,"ms":3620,"hs":6010},"2|noncath":{"k3a":"","k3b":"","el":3720,"ms":4120,"hs":6510},"3|cath":{"k3a":1530,"k3b":2120,"el":2820,"ms":3220,"hs":5610},"3|noncath":{"k3a":"","k3b":"","el":3320,"ms":3720,"hs":6110}},"opps":[{"id":"pchoice","name":"Wisconsin Parental Choice Program","desc":"Qualifying families could pay no tuition for grades 4K–12. This is a state program with its own application and monthly application periods, separate from the school's own tuition assistance.","link":"https://dpi.wi.gov/parental-education-options/choice-programs","when":["incyes","incns"],"amount":""},{"id":"paid","name":"School tuition assistance","desc":"Families can apply for tuition assistance from the school. Ask the school office for the application and its deadline.","link":"","when":[],"amount":""}]}
+</script>
+<script id="app">
+{
+const EMBED = true;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = n => '$' + Math.round(n).toLocaleString('en-US');
+const clone = o => JSON.parse(JSON.stringify(o));
+const SAVED = JSON.parse(document.getElementById('cfg').textContent);
+const STYLE = document.getElementById('css').textContent;
+const APP = document.getElementById('app').textContent;
+const uid = p => p + Math.random().toString(36).slice(2, 7);
+const safeUrl = u => /^https:\/\//i.test(u || '') ? u : '';
+const num = v => v === '' || v == null || isNaN(+v) ? null : +v;
+const hex = (c, d) => /^#[0-9a-f]{6}$/i.test(c || '') ? c : d;
+
+let cfg = clone(SAVED), ans = {}, hh = {}, nKids = 0, kidGrades = [], admin = false, tab = 'questions', preview = false, hist = [], status = '', dialog = null, artifactApi = null;
+
+/* ---------- pricing ---------- */
+const rateQs = () => cfg.questions.filter(q => q.role === 'rate');
+function rateCombos(){
+  let out = [[]];
+  for (const q of rateQs()) { const n = []; for (const c of out) for (const o of q.options) n.push([...c, o]); out = n; }
+  return out;
+}
+const rowKeyOf = opts => opts.map(o => o.id).join('|');
+const rowLabelOf = opts => opts.map(o => o.rowLabel || o.label).join(', ');
+function price(){
+  const rk = rateQs().map(q => ans[q.id]).join('|');
+  const G = cfg.kids.grades, idx = id => G.findIndex(g => g.id === id);
+  const kids = kidGrades.slice(0, nKids).map((g, i) => ({i, g}));
+  if (cfg.kids.order === 'oldest') kids.sort((a, b) => idx(b.g) - idx(a.g) || a.i - b.i);
+  if (cfg.kids.order === 'highest') { const r0 = cfg.rates['0|' + rk] || {}; kids.sort((a, b) => (num(r0[b.g]) ?? -1) - (num(r0[a.g]) ?? -1) || a.i - b.i); }
+  const T = cfg.kids.tiers;
+  return kids.map((k, pos) => {
+    const t = Math.min(pos, T.length - 1);
+    return {child: k.i + 1, gid: k.g, grade: G[idx(k.g)]?.label || '', tier: T[t], amt: num((cfg.rates[t + '|' + rk] || {})[k.g])};
+  });
+}
+
+/* ---------- household income brackets ---------- */
+// First range: Choice program limit = first + each x (size - 1), plus the married amount.
+// Other ranges: percent x the poverty threshold for this family size and number of children, to the nearest $100.
+const pctRow = q => q.options.filter(o => o.kind === 'pct');
+function pctLabel(q, o){
+  if (o.kind === 'choice') return `Up to ${o.pct}%`;
+  const P = [q.options.find(x => x.kind === 'choice')?.pct, ...pctRow(q).map(x => x.pct)];
+  if (o.kind === 'over') return `Over ${P[P.length - 1]}%`;
+  return o.kind === 'pct' ? `${P[pctRow(q).indexOf(o)]}% to ${o.pct}%` : '';
+}
+const optLabel = (q, o) => q.role === 'income' && o.kind !== 'ns' ? pctLabel(q, o) + ' of poverty level' + (o.kind === 'choice' ? ' (Choice limit)' : '') : o.label;
+const asksMarried = (q, h) => !!q.marriedAsk && h.a > 1;
+const hhReady = (q, h) => !!(h.a && h.k && (!asksMarried(q, h) || h.m));
+function povertyBase(q, a, k){ const size = Math.min(9, a + k), row = q.poverty[size] || []; return num(row[Math.min(k, size - 1, 8) - 1]); }
+function brackets(q, h){
+  const C = q.choice, base = povertyBase(q, h.a, h.k), first = num(C.first), each = num(C.each);
+  if (base == null || first == null || each == null) return null;
+  let hi = first + each * (h.a + h.k - 1) + (h.a > 1 && h.m === 'y' ? num(C.married) || 0 : 0);
+  const out = [];
+  for (const o of q.options) {
+    if (o.kind === 'choice') out.push({o, lo: 0, hi, text: `${money(hi)} or less`});
+    if (o.kind === 'pct') {
+      const p = num(o.pct); if (p == null) continue;
+      const top = Math.round(base * p / 10000) * 100; if (top <= hi) continue;
+      out.push({o, lo: hi + 1, hi: top, text: `${money(hi + 1)} to ${money(top)}`}); hi = top;
+    }
+    if (o.kind === 'over') out.push({o, lo: hi + 1, hi: null, text: `More than ${money(hi)}`});
+  }
+  return out;
+}
+
+function snap(){ hist.push(JSON.stringify(cfg)); if (hist.length > 60) hist.shift(); }
+function undo(){ if (!hist.length) return; cfg = JSON.parse(hist.pop()); render(); }
+const dirty = () => JSON.stringify(cfg) !== JSON.stringify(SAVED);
+
+/* ---------- family view ---------- */
+function refTable(t){
+  const rows = String(t || '').split('\n').map(l => l.split(/\t|\|/).map(s => s.trim())).filter(r => r.some(Boolean));
+  if (rows.length < 2) return '';
+  return `<details class="ref"><summary>See the guideline table</summary><div class="scroll"><table><thead><tr>${rows[0].map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details>`;
+}
+function incomeBlock(q, n){
+  const h = hh[q.id] || {}, ready = hhReady(q, h), B = ready ? brackets(q, h) : null, sel = q.options.find(o => o.id === ans[q.id]);
+  const nums = (key, ask, max) => `<div class="kid"><b>${esc(ask)}</b><div class="opts" role="group" aria-label="${esc(ask)}">${Array.from({length: max}, (_, i) => i + 1).map(c => `<button type="button" class="opt" id="hh-${esc(q.id)}-${key}-${c}" data-hq="${esc(q.id)}" data-hk="${key}" data-hv="${c}" aria-pressed="${h[key] === c}">${c}</button>`).join('')}</div></div>`;
+  const pick = (o, main) => `<button type="button" class="opt" id="opt-${esc(q.id)}-${esc(o.id)}" data-q="${esc(q.id)}" data-o="${esc(o.id)}" aria-pressed="${ans[q.id] === o.id}">${esc(main)}</button>`;
+  return `<section class="q${sel ? ' done' : ''}"><h2><span class="n">${n}</span><span>${esc(q.text)}</span></h2>${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}
+  ${nums('a', q.adultsAsk, q.maxAdults)}${nums('k', q.kidsAsk, q.maxKids)}${h.k && nKids > h.k ? `<p class="inote">You said ${nKids} children will attend. Check that everyone under 18 is counted here.</p>` : ''}
+  ${asksMarried(q, h) ? `<div class="kid"><b>${esc(q.marriedAsk)}</b><div class="opts" role="group" aria-label="${esc(q.marriedAsk)}">${[['y', 'Yes'], ['n', 'No']].map(([v, l]) => `<button type="button" class="opt" id="hh-${esc(q.id)}-m-${v}" data-hq="${esc(q.id)}" data-hk="m" data-hv="${v}" aria-pressed="${h.m === v}">${l}</button>`).join('')}</div></div>` : ''}
+  <div class="kid"><b>${esc(q.incomeAsk)}</b>${ready ? '' : `<div class="muted">Answer the household questions above to see the income choices.</div>`}<div class="opts" role="group" aria-label="${esc(q.incomeAsk)}">${(B || []).map(b => pick(b.o, b.text)).join('')}${q.options.filter(o => o.kind === 'ns').map(o => pick(o, o.label)).join('')}</div></div>
+  ${sel && sel.kind === 'ns' && sel.help ? `<div class="ohelp">${esc(sel.help)}</div>` : ''}${B && q.note ? `<p class="inote">${esc(q.note)}</p>` : ''}</section>`;
+}
+const aidOn = v => num(v) != null && num(v) > 0;
+function aidFor(q, id, L){
+  const kids = L.filter(l => l.amt != null), rows = (q.aid || []).filter(a => aidOn((a.amounts || {})[id])).map(a => {
+    const v = num(a.amounts[id]), per = kids.map(l => a.unit === 'pct' ? l.amt * v / 100 : v);
+    return {a, v, per, sum: per.reduce((s, x) => s + x, 0)};
+  });
+  const low = kids.reduce((s, l, i) => s + Math.max(0, l.amt - rows.reduce((t, r) => t + r.per[i], 0)), 0);
+  return {rows, low, n: kids.length};
+}
+function pickedBracket(q){ const h = hh[q.id] || {}; return hhReady(q, h) && (brackets(q, h) || []).find(b => b.o.id === ans[q.id]) || null; }
+// The aid for the family's income range, or null when there is none to subtract from the sticker price.
+function aidPicked(L){
+  const known = L.filter(l => l.amt != null); if (!known.length) return null;
+  let A = null;
+  for (const q of cfg.questions.filter(q => q.role === 'income')) {
+    const b = pickedBracket(q); if (!b) continue;
+    if (b.o.kind === 'choice') {
+      // Choice pays full tuition for the grades it covers; other grades stay at the sticker price.
+      const cov = known.filter(l => (q.choice.grades || []).includes(l.gid));
+      if (cov.length) A = {choice: true, name: q.choice.name || 'Choice program', rows: [], sum: cov.reduce((t, l) => t + l.amt, 0), left: known.map(l => cov.includes(l) ? 0 : l.amt), rest: known.length - cov.length};
+    } else {
+      const f = aidFor(q, b.o.id, L);
+      if (f.rows.length) A = {rows: f.rows, ph: q.aidPlaceholder, left: known.map((l, i) => Math.max(0, l.amt - f.rows.reduce((t, r) => t + r.per[i], 0)))};
+    }
+    if (A) break;
+  }
+  const total = x => x.reduce((t, v) => t + v, 0), W = grantsFor();
+  if (!A && !W.length) return null;
+  A = A || {rows: [], left: known.map(l => l.amt)}; A.grants = [];
+  let fam = 0;
+  for (const g of W) {
+    if (total(A.left) - fam <= 0) continue; // nothing left to pay
+    const v = num(g.amount);
+    const owing = A.left.filter(x => x > 0).length; // children already at $0 don't need the grant
+    if (g.per === 'child') A.left = A.left.map(x => Math.max(0, x - v)); else fam += v;
+    A.grants.push({g, v, sum: g.per === 'child' ? v * owing : v});
+  }
+  A.low = Math.max(0, total(A.left) - fam);
+  return A;
+}
+function aidLines(A, sticker){
+  const ph = A.ph ? ' (placeholder)' : '', li = (n, sub, v, tot) => `<li${tot ? ' class="tot"' : ''}>${esc(n)}<span>${esc(sub)}</span><b>${v}</b></li>`, off = v => 'up to −' + money(v);
+  return li('Sticker price', 'Full tuition before any aid', money(sticker), 1)
+    + (A.choice ? li(A.name, 'Pays tuition for each child who qualifies and is approved', off(A.sum)) : '')
+    + A.rows.map(r => li(r.a.name + ph, `Up to ${r.a.unit === 'pct' ? r.v + '% of the sticker price' : money(r.v)} per child`, off(r.sum))).join('')
+    + A.grants.map(x => li(x.g.name, `Up to ${money(x.v)} per ${x.g.per === 'child' ? 'child' : 'family'}`, off(x.sum))).join('')
+    + (A.choice ? li('Tuition with the Choice program', A.rest ? 'Includes grades the program does not cover' : 'If every child is approved', money(A.low), 1)
+      : li('Tuition after the most aid' + ph, "Aid can't be more than a child's tuition", money(A.low), 1));
+}
+const aidNote = () => cfg.questions.find(q => q.role === 'income')?.aidNote || '';
+// Grants that come with an answer the family picked, such as registered parishioner.
+const grantsFor = () => cfg.questions.flatMap(q => q.options.filter(o => o.id === ans[q.id] && o.grant && num(o.grant.amount) > 0).map(o => o.grant));
+function qBlock(q, n){
+  if (q.role === 'income') return incomeBlock(q, n);
+  const sel = q.options.find(o => o.id === ans[q.id]);
+  return `<section class="q${sel ? ' done' : ''}"><h2><span class="n">${n}</span><span>${esc(q.text)}</span></h2>${q.help ? `<p class="help">${esc(q.help)}</p>` : ''}${refTable(q.table)}<div class="opts" role="group" aria-label="${esc(q.text)}">${q.options.map(o => `<button type="button" class="opt" id="opt-${esc(q.id)}-${esc(o.id)}" data-q="${esc(q.id)}" data-o="${esc(o.id)}" aria-pressed="${ans[q.id] === o.id}">${esc(o.label)}</button>`).join('')}</div>${sel && sel.help ? `<div class="ohelp">${esc(sel.help)}</div>` : ''}</section>`;
+}
+const kidsDone = () => nKids > 0 && Array.from({length: nKids}, (_, i) => kidGrades[i]).every(Boolean);
+function kidsBlock(n){
+  const K = cfg.kids;
+  return `<section class="q${kidsDone() ? ' done' : ''}"><h2><span class="n">${n}</span><span>${esc(K.ask)}</span></h2>${K.help ? `<p class="help">${esc(K.help)}</p>` : ''}
+  <div class="opts" role="group" aria-label="${esc(K.ask)}">${Array.from({length: K.max}, (_, i) => i + 1).map(c => `<button type="button" class="opt" id="kn-${c}" data-kn="${c}" aria-pressed="${nKids === c}">${c}</button>`).join('')}</div>
+  ${Array.from({length: nKids}, (_, i) => `<div class="kid"><b>${nKids > 1 ? `Child ${i + 1}: ` : ''}${esc(K.gradeAsk)}</b><div class="opts" role="group" aria-label="${esc(K.gradeAsk)} for child ${i + 1}">${K.grades.map(g => `<button type="button" class="opt" id="kg-${i}-${esc(g.id)}" data-kg="${i}" data-g="${esc(g.id)}" aria-pressed="${kidGrades[i] === g.id}">${esc(g.label)}</button>`).join('')}</div></div>`).join('')}</section>`;
+}
+function familyHTML(){
+  const qs = cfg.questions, rq = qs.filter(q => q.role === 'rate'), iq = qs.filter(q => q.role !== 'rate');
+  let n = 1; const blocks = [...rq.map(q => qBlock(q, n++)), kidsBlock(n++), ...iq.map(q => qBlock(q, n++))].join('');
+  const total = qs.length + 1, answered = qs.filter(q => ans[q.id]).length + (kidsDone() ? 1 : 0);
+  let res;
+  if (answered < total) {
+    res = `<div class="lbl">Your estimate</div><p class="wait">Answer all ${total} questions to see your estimated tuition.</p><div class="bar"><i style="width:${Math.round(answered / total * 100)}%"></i></div><div class="muted">${answered} of ${total} answered</div>`;
+  } else {
+    const L = price(), known = L.filter(l => l.amt != null), sum = known.reduce((s, l) => s + l.amt, 0), miss = L.length - known.length;
+    const rlab = rowLabelOf(rq.map(q => q.options.find(o => o.id === ans[q.id])).filter(Boolean));
+    const A = aidPicked(L);
+    res = `<div class="lbl">${A ? (A.choice ? 'Your tuition with the Choice program, as low as' : 'Your tuition after the most aid, as low as') : 'Your estimated tuition'}</div><div class="amt" aria-live="polite">${known.length ? money(A ? A.low : sum) : 'Call us'}</div><div class="unit">${esc(cfg.unit)}${miss ? `, plus ${miss === 1 ? 'one child' : miss + ' children'} priced by the office` : ''}</div>${A && A.ph ? `<p class="ph"><strong>Placeholder aid amounts.</strong> These are examples for testing, not ${esc(cfg.school)} awards.</p>` : ''}
+    <ul class="lines">${L.map(l => `<li class="${l.amt == null ? 'tbd' : ''}">Child ${l.child}: ${esc(l.grade)}<span>${esc(l.tier)} child${rlab ? ', ' + esc(rlab) + ' rate' : ''}</span><b>${l.amt == null ? 'Call the office' : money(l.amt)}</b></li>`).join('')}${A ? aidLines(A, sum) : ''}</ul>${A && (A.rows.length || A.grants.length) && aidNote() ? `<div class="ohelp" style="margin-inline-start:0">${esc(aidNote())}</div>` : ''}`;
+    const picked = Object.values(ans);
+    const O = cfg.opps.filter(o => !o.when.length || o.when.some(id => picked.includes(id)));
+    if (O.length) res += `<div class="opps"><h3>You may qualify for</h3>${O.map(o => `<div class="opp"><strong>${esc(o.name)}${num(o.amount) != null ? ` · up to ${money(o.amount)}` : ''}</strong>${o.desc ? `<p>${esc(o.desc)}</p>` : ''}${safeUrl(o.link) ? `<p><a href="${esc(o.link)}" target="_blank" rel="noopener">Learn more</a></p>` : ''}</div>`).join('')}<p class="muted">${A ? (A.choice ? 'The amount at the top assumes every child in a covered grade is approved for the Choice program.' : 'The amount at the top assumes the most aid.') : 'Aid is not subtracted from your estimate.'} Awards depend on eligibility and available funds.</p></div>`;
+    res += `<button class="reset" id="reset" type="button">Start over</button>`;
+  }
+  const logo = EMBED && safeUrl(cfg.logo) ? `<img src="${esc(cfg.logo)}" alt="">` : '';
+  return `${cfg.sample ? `<div class="sample">Sample calculator. Tuition rates and aid amounts are examples only.</div>` : ''}
+  <header class="top band"><div class="wrap"><div class="school">${logo}<span>${esc(cfg.school)}</span></div><h1>${esc(cfg.title)}</h1><p>${esc(cfg.intro)}</p></div></header>
+  <main class="band"><div class="wrap grid"><div>${blocks}</div><aside class="result">${res}</aside></div></main>
+  ${cfg.footer ? `<footer class="fine band"><div class="wrap">${esc(cfg.footer)}</div></footer>` : ''}`;
+}
+
+/* ---------- admin ---------- */
+function adminBar(){
+  const d = dirty();
+  return `<div class="abar"><strong>Admin</strong>
+  <button type="button" id="a-edit" aria-pressed="${!preview}">Edit</button>
+  <button type="button" id="a-prev" aria-pressed="${preview}">Family preview</button>
+  <span class="sp"></span><span class="st" role="status">${esc(status || (d ? 'Unsaved changes' : 'All changes saved'))}</span>
+  <button type="button" id="a-undo" ${hist.length ? '' : 'disabled'}>Undo</button>
+  <button type="button" id="a-discard" ${d ? '' : 'disabled'}>Discard</button>
+  <button type="button" id="a-save" class="pri" ${d ? '' : 'disabled'}>Save for everyone</button>
+  <button type="button" id="a-exit">Close admin</button></div>`;
+}
+const inp = (id, path, val, extra = '') => `<input id="${esc(id)}" data-path="${esc(path)}" value="${esc(val)}" ${extra}>`;
+function incomeEditor(q, i){
+  const n = (id, lbl, path, val) => `<label class="f">${lbl}${inp(id, path, val ?? '', 'inputmode="decimal" data-num="1"')}</label>`, P = `questions.${i}`;
+  const t = (key, lbl) => `<label class="f">${lbl}${inp('qi-' + key, `${P}.${key}`, q[key])}</label>`;
+  return `<label class="f">Question${inp('qt-' + q.id, `${P}.text`, q.text)}</label>
+  <label class="f">Help text under the question (optional)<textarea id="qh-${esc(q.id)}" data-path="${P}.help">${esc(q.help)}</textarea></label>
+  ${t('adultsAsk', 'Label for adults')}${t('kidsAsk', 'Label for children')}${t('marriedAsk', 'Married question, asked when there are 2 or more adults (leave blank to skip it)')}${t('incomeAsk', 'Label for income')}
+  <div class="f">Income ranges <span class="muted">(top of each range as % of poverty level; the note shows when a family picks "Not sure")</span></div>
+  ${q.options.map((o, j) => `<div class="orow" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr) auto">${o.kind === 'pct' ? `<input id="op-${esc(o.id)}" aria-label="Top of range, percent of poverty level" inputmode="decimal" data-num="1" data-path="${P}.options.${j}.pct" value="${esc(o.pct)}">` : o.kind === 'ns' ? `<input id="ol-${esc(o.id)}" aria-label="Button label" data-path="${P}.options.${j}.label" value="${esc(o.label)}">` : `<span class="muted" style="padding:10px 0">${esc(optLabel(q, o))}</span>`}${o.kind === 'ns' ? `<textarea id="oh-${esc(o.id)}" aria-label="Note when picked" placeholder="Note when picked (optional)" data-path="${P}.options.${j}.help">${esc(o.help)}</textarea>` : '<span></span>'}<button class="ib del" type="button" data-act="odel" data-i="${i}" data-j="${j}" aria-label="Remove range" ${o.kind === 'pct' && pctRow(q).length > 1 ? '' : 'disabled'}>✕</button></div>`).join('')}
+  <div class="row"><button class="btn" type="button" data-act="badd" data-i="${i}">Add range</button></div>
+  <h3 style="margin-top:20px">Aid types and amounts</h3>
+  ${q.aidPlaceholder ? `<p class="ph"><strong>Placeholder aid amounts.</strong> Replace the names and amounts below with the school's own, then untick the box.</p>` : ''}
+  <label class="f" style="display:flex;gap:10px;align-items:center"><input id="qi-ph" type="checkbox" data-path="${P}.aidPlaceholder" data-bool="1" ${q.aidPlaceholder ? 'checked' : ''} style="width:22px;height:22px;margin:0"> Label every aid amount as a placeholder</label>
+  <p class="muted">The most aid for one child in each income range. Leave a cell blank if that aid isn't offered in the range.</p>
+  <div class="scroll"><table class="mx aid"><thead><tr><th>Aid type</th><th>Counted as</th>${q.options.filter(o => o.kind !== 'ns').map(o => `<th>${esc(pctLabel(q, o))}</th>`).join('')}<th></th></tr></thead><tbody>
+  ${(q.aid || []).map((a, x) => `<tr><td><input class="nm" id="an-${esc(a.id)}" aria-label="Aid type name" data-path="${P}.aid.${x}.name" value="${esc(a.name)}"></td><td><select id="au-${esc(a.id)}" aria-label="${esc(a.name)} is counted as" data-path="${P}.aid.${x}.unit"><option value="pct" ${a.unit === 'pct' ? 'selected' : ''}>% of tuition</option><option value="amt" ${a.unit !== 'pct' ? 'selected' : ''}>Dollars</option></select></td>${q.options.filter(o => o.kind !== 'ns').map(o => { const v = (a.amounts || {})[o.id]; return `<td><input id="aa-${esc(a.id)}-${esc(o.id)}" inputmode="decimal" data-num="1" aria-label="${esc(a.name + ', ' + pctLabel(q, o))}" data-path="${P}.aid.${x}.amounts.${esc(o.id)}" value="${esc(v ?? '')}"></td>`; }).join('')}<td><button class="ib del" type="button" data-act="adel" data-i="${i}" data-j="${x}" aria-label="Remove ${esc(a.name)}">✕</button></td></tr>`).join('')}</tbody></table></div>
+  <div class="row"><button class="btn" type="button" data-act="aadd" data-i="${i}">Add aid type</button></div>
+  <label class="f">Note shown with the aid<textarea id="qi-aidnote" data-path="${P}.aidNote">${esc(q.aidNote ?? '')}</textarea></label>
+  <h3 style="margin-top:20px">Choice program limits</h3>
+  <p class="muted">Update these each year from the Wisconsin DPI income limit table.</p>
+  ${n('qc-first', 'Limit for a family of 1', `${P}.choice.first`, q.choice.first)}${n('qc-each', 'Added for each additional family member', `${P}.choice.each`, q.choice.each)}${n('qc-married', 'Added when the parents are married', `${P}.choice.married`, q.choice.married)}
+  <label class="f">Program name shown to families${inp('qc-name', `${P}.choice.name`, q.choice.name ?? '')}</label>
+  <div class="f">Grades the program pays for <span class="muted">(untick all to show these families full tuition)</span></div>
+  <div class="chk">${cfg.kids.grades.map(g => `<label><input type="checkbox" id="qg-${esc(g.id)}" data-cq="${i}" data-cg="${esc(g.id)}" ${(q.choice.grades || []).includes(g.id) ? 'checked' : ''}> ${esc(g.label)}</label>`).join('')}</div>
+  <h3 style="margin-top:20px">Poverty thresholds for the ranges above the Choice limit</h3>
+  <p class="muted">Yearly dollars by family size and number of children under 18, from the U.S. Census Bureau's poverty threshold table.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>Family size</th>${[1,2,3,4,5,6,7,8].map(k => `<th>${k}${k === 8 ? '+' : ''} child${k > 1 ? 'ren' : ''}</th>`).join('')}</tr></thead><tbody>${Object.keys(q.poverty).map(z => `<tr><th scope="row">${z}${z === '9' ? ' or more' : ''}</th>${[0,1,2,3,4,5,6,7].map(c => c < q.poverty[z].length ? `<td><input id="pv-${z}-${c}" inputmode="decimal" data-num="1" aria-label="Family of ${z}, ${c + 1} children" data-path="${P}.poverty.${z}.${c}" value="${esc(q.poverty[z][c])}"></td>` : '<td></td>').join('')}</tr>`).join('')}</tbody></table></div>
+  <label class="f">Note under the income choices (optional)<textarea id="qi-note" data-path="${P}.note">${esc(q.note)}</textarea></label></div>`;
+}
+function qEditor(){
+  return cfg.questions.map((q, i) => `<div class="card"><h3>Question ${i + 1}: ${q.role === 'rate' ? 'sets the rate' : q.role === 'income' ? 'household size and income' : 'shows aid and notes'}<span class="sp"></span>
+    <button class="ib" type="button" data-act="qup" data-i="${i}" aria-label="Move up" ${i ? '' : 'disabled'}>↑</button>
+    <button class="ib" type="button" data-act="qdn" data-i="${i}" aria-label="Move down" ${i < cfg.questions.length - 1 ? '' : 'disabled'}>↓</button>
+    <button class="ib del" type="button" data-act="qdel" data-i="${i}">Remove</button></h3>
+    ${q.role === 'income' ? incomeEditor(q, i) : `<label class="f">Question${inp('qt-' + q.id, `questions.${i}.text`, q.text)}</label>
+    <label class="f">Help text under the question (optional)<textarea id="qh-${esc(q.id)}" data-path="questions.${i}.help">${esc(q.help)}</textarea></label>
+    <label class="f">What this question does<select id="qr-${esc(q.id)}" data-path="questions.${i}.role"><option value="rate" ${q.role === 'rate' ? 'selected' : ''}>Sets the rate (adds rows to the rate table)</option><option value="info" ${q.role !== 'rate' ? 'selected' : ''}>Shows aid opportunities and notes only</option></select></label>
+    <div class="f">Answers <span class="muted">(button label${q.role === 'rate' ? ', rate-table row name' : ''}, note shown when picked)</span></div>
+    ${q.options.map((o, j) => `<div class="orow" style="${q.role === 'rate' ? 'grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.4fr) auto' : ''}"><input id="ol-${esc(o.id)}" aria-label="Button label" data-path="questions.${i}.options.${j}.label" value="${esc(o.label)}">${q.role === 'rate' ? `<input id="or-${esc(o.id)}" aria-label="Row name" placeholder="Row name" data-path="questions.${i}.options.${j}.rowLabel" value="${esc(o.rowLabel)}">` : ''}<textarea id="oh-${esc(o.id)}" aria-label="Note when picked" placeholder="Note shown when picked (optional)" data-path="questions.${i}.options.${j}.help">${esc(o.help)}</textarea><button class="ib del" type="button" data-act="odel" data-i="${i}" data-j="${j}" aria-label="Remove answer" ${q.options.length > 1 ? '' : 'disabled'}>✕</button></div>`).join('')}
+    <div class="row"><button class="btn" type="button" data-act="oadd" data-i="${i}">Add answer</button></div>
+    ${q.options.map((o, j) => o.grant ? `<div class="card" style="margin-top:14px"><h3>Grant for families who answer "${esc(o.label)}"<span class="sp"></span><button class="ib del" type="button" data-act="grdel" data-i="${i}" data-j="${j}">Remove</button></h3>
+    <label class="f">Grant name${inp('gn-' + o.id, `questions.${i}.options.${j}.grant.name`, o.grant.name)}</label>
+    <label class="f">Most the grant can pay${inp('gm-' + o.id, `questions.${i}.options.${j}.grant.amount`, o.grant.amount, 'inputmode="decimal" data-num="1"')}</label>
+    <label class="f">Paid per<select id="gp-${esc(o.id)}" data-path="questions.${i}.options.${j}.grant.per"><option value="family" ${o.grant.per !== 'child' ? 'selected' : ''}>Family</option><option value="child" ${o.grant.per === 'child' ? 'selected' : ''}>Child</option></select></label></div>` : '').join('')}
+    <div class="row">${q.options.map((o, j) => o.grant ? '' : `<button class="btn" type="button" data-act="gradd" data-i="${i}" data-j="${j}">Add a grant for "${esc(o.label)}"</button>`).join('')}</div>
+    <label class="f">Guideline table shown under the question (optional)<textarea id="qtab-${esc(q.id)}" data-path="questions.${i}.table" placeholder="Household size | Income limit">${esc(q.table)}</textarea></label>
+    <p class="muted">One row per line, columns split by | or a tab. The first line is the header. You can paste straight from a spreadsheet.</p></div>`}`).join('')
+  + `<div class="row"><button class="btn pri" type="button" data-act="qaddyn">Add yes/no question</button><button class="btn" type="button" data-act="qadd">Add multiple-choice question</button></div>
+  <p class="muted">The "how many children" and grade questions are set on the Children and grades tab.</p>`;
+}
+function kidsEditor(){
+  const K = cfg.kids;
+  return `<div class="card"><h3>Children</h3>
+  <label class="f">Question${inp('k-ask', 'kids.ask', K.ask)}</label>
+  <label class="f">Help text (optional)<textarea id="k-help" data-path="kids.help">${esc(K.help)}</textarea></label>
+  <label class="f">Most children a family can pick${inp('k-max', 'kids.max', K.max, 'inputmode="numeric"')}</label>
+  <label class="f">Label above each child's grade${inp('k-gask', 'kids.gradeAsk', K.gradeAsk)}</label>
+  <label class="f">Which child counts as "first"<select id="k-order" data-path="kids.order"><option value="oldest" ${K.order === 'oldest' ? 'selected' : ''}>Oldest grade first</option><option value="highest" ${K.order === 'highest' ? 'selected' : ''}>Highest tuition first</option><option value="entered" ${K.order === 'entered' ? 'selected' : ''}>In the order the family enters them</option></select></label></div>
+  <div class="card"><h3>Grade levels <span class="muted">(youngest to oldest; each is a column in the rate table)</span></h3>
+  ${K.grades.map((g, j) => `<div class="orow" style="grid-template-columns:minmax(0,1fr) auto auto auto"><input id="g-${esc(g.id)}" aria-label="Grade label" data-path="kids.grades.${j}.label" value="${esc(g.label)}"><button class="ib" type="button" data-act="gup" data-j="${j}" aria-label="Move up" ${j ? '' : 'disabled'}>↑</button><button class="ib" type="button" data-act="gdn" data-j="${j}" aria-label="Move down" ${j < K.grades.length - 1 ? '' : 'disabled'}>↓</button><button class="ib del" type="button" data-act="gdel" data-j="${j}" aria-label="Remove grade" ${K.grades.length > 1 ? '' : 'disabled'}>✕</button></div>`).join('')}
+  <div class="row"><button class="btn" type="button" data-act="gadd">Add grade level</button></div></div>
+  <div class="card"><h3>Child order tiers <span class="muted">(the last one applies to every child after it)</span></h3>
+  ${K.tiers.map((t, j) => `<div class="orow" style="grid-template-columns:minmax(0,1fr) auto"><input id="t-${j}" aria-label="Tier name" data-path="kids.tiers.${j}" value="${esc(t)}"><button class="ib del" type="button" data-act="tdel" data-j="${j}" aria-label="Remove tier" ${K.tiers.length > 1 ? '' : 'disabled'}>✕</button></div>`).join('')}
+  <div class="row"><button class="btn" type="button" data-act="tadd">Add tier</button></div></div>`;
+}
+function rateKeys(){ const k = []; cfg.kids.tiers.forEach((_, t) => rateCombos().forEach(c => k.push(t + '|' + rowKeyOf(c)))); return k; }
+function rateEditor(){
+  const G = cfg.kids.grades, C = rateCombos();
+  const blank = rateKeys().reduce((s, k) => s + G.filter(g => num((cfg.rates[k] || {})[g.id]) == null).length, 0);
+  return `<div class="card"><h3>Rate table<span class="sp"></span><span class="muted">${blank ? `${blank} blank cells` : 'Every cell has a rate'}</span></h3>
+  <p class="muted">Yearly tuition for one child. Rows are child order${rateQs().length ? ' and rate question answers' : ''}; columns are grade levels. Leave a cell blank if that combination isn't offered or needs a call: families then see "Call the office" for that child.</p>
+  <div class="scroll"><table class="mx"><thead><tr><th>Child</th>${G.map(g => `<th>${esc(g.label)}</th>`).join('')}</tr></thead><tbody>
+  ${cfg.kids.tiers.map((t, ti) => C.map(c => { const k = ti + '|' + rowKeyOf(c), r = cfg.rates[k] || {}; return `<tr><th scope="row">${esc(t)}${c.length ? ' ' + esc(rowLabelOf(c)) : ''}</th>${G.map(g => { const v = r[g.id]; return `<td><input id="rt-${esc(k)}-${esc(g.id)}" inputmode="decimal" aria-label="${esc(t + ' ' + rowLabelOf(c) + ', ' + g.label)}" data-rk="${esc(k)}" data-g="${esc(g.id)}" value="${esc(v ?? '')}" class="${num(v) == null ? 'e' : ''}"></td>`; }).join('')}</tr>`; }).join('')).join('')}
+  </tbody></table></div><div class="row"><button class="btn" type="button" data-act="paste">Paste a whole table</button></div></div>`;
+}
+function oppEditor(){
+  const io = cfg.questions.filter(q => q.role !== 'rate');
+  return `<p class="muted">Opportunities show under the estimate as "You may qualify for". They are never subtracted from the total.</p>` + cfg.opps.map((o, i) => `<div class="card"><h3>${esc(o.name || 'Opportunity')}<span class="sp"></span><button class="ib del" type="button" data-act="pdel" data-i="${i}">Remove</button></h3>
+  <label class="f">Name${inp('pn-' + o.id, `opps.${i}.name`, o.name)}</label>
+  <label class="f">Description<textarea id="pd-${esc(o.id)}" data-path="opps.${i}.desc">${esc(o.desc)}</textarea></label>
+  <label class="f">Link (https://, optional)${inp('pl-' + o.id, `opps.${i}.link`, o.link)}</label>
+  <label class="f">"Up to" amount (optional)${inp('pa-' + o.id, `opps.${i}.amount`, o.amount, 'inputmode="decimal" data-num="1"')}</label>
+  <div class="f">Show it when the family answers <span class="muted">(none ticked: every family sees it)</span></div>
+  ${io.map(q => `<div class="muted" style="margin-top:8px">${esc(q.text)}</div><div class="chk">${q.options.map(op => `<label><input type="checkbox" id="pw-${esc(o.id)}-${esc(op.id)}" data-opp="${i}" data-w="${esc(op.id)}" ${o.when.includes(op.id) ? 'checked' : ''}> ${esc(optLabel(q, op))}</label>`).join('')}</div>`).join('') || '<p class="muted">Add a question that "shows aid opportunities" to target this.</p>'}
+  </div>`).join('') + `<div class="row"><button class="btn pri" type="button" data-act="padd">Add opportunity</button></div>`;
+}
+function textEditor(){
+  const f = (id, lbl, path, ta) => ta ? `<label class="f">${lbl}<textarea id="${id}" data-path="${path}">${esc(cfg[path])}</textarea></label>` : `<label class="f">${lbl}${inp(id, path, cfg[path] ?? '')}</label>`;
+  return `<div class="card"><h3>Wording</h3>${f('t-school', 'School name', 'school')}${f('t-title', 'Title', 'title')}${f('t-intro', 'Introduction', 'intro', 1)}${f('t-unit', 'Text under the total', 'unit')}${f('t-foot', 'Fine print at the bottom', 'footer', 1)}</div>
+  <div class="card"><h3>Branding</h3>
+  <label class="f">Main color (header, buttons)<input id="t-color" type="color" data-path="color" value="${esc(hex(cfg.color, '#1f6473'))}" style="height:48px;padding:4px"></label>
+  <label class="f">Second color (totals, accents)<input id="t-color2" type="color" data-path="color2" value="${esc(hex(cfg.color2, '#3a4654'))}" style="height:48px;padding:4px"></label>
+  ${f('t-logo', 'Logo image address (https://). Shows on the website copy only.', 'logo')}
+  <label class="f" style="display:flex;gap:10px;align-items:center"><input id="t-sample" type="checkbox" data-path="sample" data-bool="1" ${cfg.sample ? 'checked' : ''} style="width:22px;height:22px;margin:0"> Show the "Sample calculator" banner</label></div>`;
+}
+function shareEditor(){
+  return `<div class="card"><h3>Put it on the school website (WordPress)</h3>
+  <ol><li>Press "Copy website code" below.</li><li>Save it as a file named tuition-calculator.html and upload it to the site (your web host or theme may need to allow .html uploads), then add it to the tuition page with an iframe.</li><li>Or, if your theme allows full HTML, paste it into a Custom HTML block on a page of its own.</li></ol>
+  <div class="row"><button class="btn pri" type="button" data-act="embed">Copy website code</button></div>
+  <p class="muted">The website copy uses your last saved settings and does not update itself. After you change rates here, copy the code again and replace it on the site.</p></div>
+  <div class="card"><h3>Back up or move settings</h3><p class="muted">Copy the settings as text to keep a backup, or load them into another school's copy.</p>
+  <div class="row"><button class="btn" type="button" data-act="export">Copy settings</button><button class="btn" type="button" data-act="import">Load settings</button></div></div>`;
+}
+function adminHTML(){
+  if (preview) return adminBar() + familyHTML();
+  const T = [['questions', 'Questions'], ['kids', 'Children and grades'], ['rates', 'Rate table'], ['opps', 'Aid opportunities'], ['text', 'Text and branding'], ['share', 'Website and backup']];
+  const body = {questions: qEditor, kids: kidsEditor, rates: rateEditor, opps: oppEditor, text: textEditor, share: shareEditor}[tab]();
+  return adminBar() + `<main class="band"><div class="wrap"><h1 style="font-size:32px;margin-bottom:6px">Calculator settings</h1><p class="muted" style="margin-top:0">Changes stay in this draft until you press "Save for everyone".</p>
+  <div class="tabs" role="tablist">${T.map(([k, l]) => `<button type="button" role="tab" id="tab-${k}" data-tab="${k}" aria-selected="${tab === k}">${l}</button>`).join('')}</div>${body}</div></main>`;
+}
+function dialogHTML(){
+  if (!dialog) return '';
+  return `<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlg-h"><div><h3 id="dlg-h">${esc(dialog.title)}</h3><p class="muted">${esc(dialog.msg)}</p>
+  <textarea id="dlg-t" ${dialog.ro ? 'readonly' : ''}>${esc(dialog.text)}</textarea>
+  <div class="row">${dialog.ro ? `<button class="btn pri" type="button" data-act="dcopy">Copy</button>` : `<button class="btn pri" type="button" data-act="dok">${esc(dialog.ok)}</button>`}<button class="btn" type="button" data-act="dclose">Close</button></div><p class="muted" id="dlg-s" role="status"></p></div></div>`;
+}
+
+function keep(){ window.claude?.hot?.snapshot?.(() => ({cfg, base: JSON.stringify(SAVED), ans, hh, nKids, kidGrades, admin, tab, preview, hist})); }
+function render(){
+  const r = document.documentElement.style;
+  r.setProperty('--brand', hex(cfg.color, '#1f6473')); r.setProperty('--brand2', hex(cfg.color2, '#3a4654'));
+  $('#root').innerHTML = (admin ? adminHTML() : familyHTML() + (EMBED ? '' : `<div class="band" style="padding-block:12px;text-align:end"><button class="reset" id="open-admin" type="button" style="margin:0">School admin: edit questions and rates</button></div>`)) + dialogHTML();
+  document.title = EMBED ? (cfg.title || 'Tuition calculator') : SAVED.school + ' tuition calculator';
+  keep();
+}
+
+/* ---------- documents ---------- */
+function buildDoc(c, embed){
+  const json = JSON.stringify(c).replace(/</g, '\\u003c');
+  const app = embed ? APP.replace('const EMBED = false;', 'const EMBED = true;') : APP;
+  const search = document.querySelector('meta[name="claude:search"]')?.getAttribute('content') || '';
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(embed ? c.title : c.school + ' tuition calculator')}</title>
+${embed ? '' : `<meta name="claude:search" content="${esc(search)}">\n`}<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap">
+<style id="css">${STYLE}</style>
+</head>
+<body>
+<div id="root"><div class="band"><p>Loading the tuition calculator…</p></div></div>
+<script id="cfg" type="application/json">
+${json}
+<\/script>
+<script id="app">${app}<\/script>
+</body>
+</html>`;
+}
+function tidy(){
+  const valid = new Set(rateKeys());
+  for (const k of Object.keys(cfg.rates)) if (!valid.has(k)) delete cfg.rates[k];
+  const ids = new Set(cfg.questions.flatMap(q => q.options.map(o => o.id)));
+  for (const q of cfg.questions) for (const a of q.aid || []) for (const k of Object.keys(a.amounts)) if (!ids.has(k)) delete a.amounts[k];
+  for (const q of cfg.questions) if (q.choice?.grades) q.choice.grades = q.choice.grades.filter(id => cfg.kids.grades.some(g => g.id === id));
+  for (const o of cfg.opps) o.when = o.when.filter(id => ids.has(id));
+}
+async function save(){
+  tidy(); status = 'Saving…'; render();
+  try {
+    artifactApi = artifactApi || await window.claude?.use?.('artifact');
+    if (!artifactApi) throw new Error('none');
+    await artifactApi.publish(buildDoc(cfg, false));
+    status = 'Saved. Reloading…'; render();
+  } catch (e) {
+    const m = String(e && (e.code || e.message || e));
+    status = /not_granted|not_writer/.test(m) ? 'You can view but not save this calculator.' : /conflict/.test(m) ? 'Someone else saved first. The page will reload.' : 'Could not save here. Use "Copy settings" to keep your work.';
+    render();
+  }
+}
+
+/* ---------- events ---------- */
+function setPath(path, val){
+  const ks = path.split('.'); let o = cfg;
+  for (let i = 0; i < ks.length - 1; i++) o = o[ks[i]];
+  o[ks[ks.length - 1]] = val;
+}
+let typing = null;
+function touched(){ if (!typing) snap(); clearTimeout(typing); typing = setTimeout(() => typing = null, 1200); }
+function refreshBar(){
+  const st = $('.abar .st'); if (st) st.textContent = dirty() ? 'Unsaved changes' : 'All changes saved';
+  for (const id of ['#a-save', '#a-discard']) { const b = $(id); if (b) b.disabled = !dirty(); }
+  const u = $('#a-undo'); if (u) u.disabled = !hist.length;
+  keep();
+}
+const parseNum = s => { s = String(s).replace(/[$,\s]/g, ''); return s === '' ? '' : (isNaN(+s) ? s : +s); };
+document.addEventListener('input', e => {
+  const t = e.target;
+  if (!admin || t.id === 'dlg-t') return;
+  touched();
+  if (t.dataset.path) {
+    let v = t.dataset.bool ? t.checked : t.value;
+    if (t.dataset.num) v = parseNum(t.value);
+    if (t.dataset.path === 'kids.max') v = Math.max(1, Math.min(12, parseInt(t.value) || 1));
+    setPath(t.dataset.path, v);
+    if (t.dataset.bool || t.type === 'color' || t.tagName === 'SELECT') { const id = t.id; render(); document.getElementById(id)?.focus(); }
+  } else if (t.dataset.rk) {
+    const r = cfg.rates[t.dataset.rk] = cfg.rates[t.dataset.rk] || {};
+    r[t.dataset.g] = parseNum(t.value); t.classList.toggle('e', num(r[t.dataset.g]) == null);
+  } else if (t.dataset.cg) {
+    const C = cfg.questions[+t.dataset.cq].choice; C.grades = (C.grades || []).filter(x => x !== t.dataset.cg); if (t.checked) C.grades.push(t.dataset.cg);
+  } else if (t.dataset.opp) {
+    const o = cfg.opps[+t.dataset.opp]; o.when = o.when.filter(x => x !== t.dataset.w); if (t.checked) o.when.push(t.dataset.w);
+  }
+  refreshBar();
+});
+
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const refocus = id => { render(); document.getElementById(id)?.focus(); };
+  if (b.dataset.hq) {
+    const h = hh[b.dataset.hq] = hh[b.dataset.hq] || {}, k = b.dataset.hk, v = k === 'm' ? b.dataset.hv : +b.dataset.hv;
+    if (h[k] !== v) { h[k] = v; if (k === 'a' && v < 2) delete h.m; const q = cfg.questions.find(x => x.id === b.dataset.hq); if (q?.options.find(o => o.id === ans[q.id])?.kind !== 'ns') delete ans[b.dataset.hq]; }
+    return refocus(b.id);
+  }
+  if (b.dataset.q) { ans[b.dataset.q] = b.dataset.o; return refocus(b.id); }
+  if (b.dataset.kn) { nKids = +b.dataset.kn; return refocus(b.id); }
+  if (b.dataset.kg) { kidGrades[+b.dataset.kg] = b.dataset.g; return refocus(b.id); }
+  if (b.id === 'reset') { ans = {}; hh = {}; nKids = 0; kidGrades = []; render(); $('.opt')?.focus(); return; }
+  if (b.id === 'open-admin') { admin = true; preview = false; status = ''; render(); window.scrollTo(0, 0); return; }
+  if (b.id === 'a-exit') { admin = false; render(); return; }
+  if (b.id === 'a-edit') { preview = false; return refocus('a-edit'); }
+  if (b.id === 'a-prev') { preview = true; return refocus('a-prev'); }
+  if (b.id === 'a-undo') { undo(); return; }
+  if (b.id === 'a-discard') { snap(); cfg = clone(SAVED); status = 'Draft discarded'; render(); return; }
+  if (b.id === 'a-save') { save(); return; }
+  if (b.dataset.tab) { tab = b.dataset.tab; return refocus('tab-' + tab); }
+  const a = b.dataset.act; if (!a) return;
+  const i = +b.dataset.i, j = +b.dataset.j, qs = cfg.questions, K = cfg.kids;
+  const edit = fn => { snap(); fn(); status = ''; render(); };
+  const swap = (arr, x, y) => { [arr[x], arr[y]] = [arr[y], arr[x]]; };
+  switch (a) {
+    case 'qup': edit(() => swap(qs, i - 1, i)); break;
+    case 'qdn': edit(() => swap(qs, i, i + 1)); break;
+    case 'qdel': edit(() => qs.splice(i, 1)); break;
+    case 'odel': edit(() => qs[i].options.splice(j, 1)); break;
+    case 'gradd': edit(() => { qs[i].options[j].grant = {name: 'New grant', amount: '', per: 'child'}; }); break;
+    case 'grdel': edit(() => { delete qs[i].options[j].grant; }); break;
+    case 'oadd': edit(() => qs[i].options.push({id: uid('o'), label: 'New answer', rowLabel: '', help: ''})); break;
+    case 'badd': edit(() => { const O = qs[i].options, at = O.findIndex(o => o.kind === 'over'), last = pctRow(qs[i]).pop(); O.splice(at, 0, {id: uid('inc'), kind: 'pct', pct: (num(last?.pct) || 220) + 100, label: '', rowLabel: '', help: ''}); }); break;
+    case 'aadd': edit(() => (qs[i].aid = qs[i].aid || []).push({id: uid('aid'), name: 'New aid type', unit: 'amt', amounts: {}})); break;
+    case 'adel': edit(() => qs[i].aid.splice(j, 1)); break;
+    case 'qaddyn': edit(() => qs.push({id: uid('q'), role: 'info', text: 'New yes/no question?', help: '', table: '', options: [{id: uid('o'), label: 'Yes', rowLabel: '', help: ''}, {id: uid('o'), label: 'No', rowLabel: '', help: ''}]})); break;
+    case 'qadd': edit(() => qs.push({id: uid('q'), role: 'info', text: 'New question', help: '', table: '', options: ['A', 'B', 'C'].map(x => ({id: uid('o'), label: 'Answer ' + x, rowLabel: '', help: ''}))})); break;
+    case 'gup': edit(() => swap(K.grades, j - 1, j)); break;
+    case 'gdn': edit(() => swap(K.grades, j, j + 1)); break;
+    case 'gdel': edit(() => K.grades.splice(j, 1)); break;
+    case 'gadd': edit(() => K.grades.push({id: uid('g'), label: 'New grade level'})); break;
+    case 'tdel': edit(() => K.tiers.splice(j, 1)); break;
+    case 'tadd': edit(() => K.tiers.push('Next')); break;
+    case 'padd': edit(() => cfg.opps.push({id: uid('p'), name: 'New opportunity', desc: '', link: '', when: [], amount: ''})); break;
+    case 'pdel': edit(() => cfg.opps.splice(i, 1)); break;
+    case 'paste': dialog = {title: 'Paste a whole table', msg: `Paste rows straight from a spreadsheet, in the same order as the rate table (${rateKeys().length} rows of ${K.grades.length} rates). A first column of row names is skipped, and anything in parentheses is ignored. Blank cells stay blank.`, text: '', ok: 'Fill rate table', kind: 'rates'}; render(); $('#dlg-t')?.focus(); break;
+    case 'embed': dialog = {title: 'Website code', msg: dirty() ? 'This uses your last saved settings. Save your draft first to include your latest changes.' : 'A complete page with your saved settings.', text: buildDoc(SAVED, true), ro: true}; render(); break;
+    case 'export': dialog = {title: 'Settings', msg: 'Your current draft settings.', text: JSON.stringify(cfg, null, 2), ro: true}; render(); break;
+    case 'import': dialog = {title: 'Load settings', msg: 'Paste settings copied from this calculator. They replace your draft (you can undo).', text: '', ok: 'Load', kind: 'cfg'}; render(); $('#dlg-t')?.focus(); break;
+    case 'dcopy': { const t = $('#dlg-t'); t.select(); try { await navigator.clipboard.writeText(t.value); $('#dlg-s').textContent = 'Copied.'; } catch { $('#dlg-s').textContent = 'Copy was blocked. The text is selected: press Ctrl+C or ⌘C.'; } break; }
+    case 'dok': {
+      const txt = $('#dlg-t').value;
+      if (dialog.kind === 'cfg') {
+        try { const c = JSON.parse(txt); if (c.v !== 2 || !Array.isArray(c.questions) || !c.kids || !c.rates) throw 0; snap(); cfg = c; dialog = null; status = 'Settings loaded into draft'; render(); }
+        catch { $('#dlg-s').textContent = 'That text is not valid settings for this calculator.'; }
+      } else {
+        const lines = txt.split('\n').filter(l => l.trim()), keys = rateKeys();
+        if (lines.length !== keys.length) { $('#dlg-s').textContent = `Found ${lines.length} rows; the table has ${keys.length}.`; break; }
+        snap();
+        lines.forEach((l, r) => {
+          let cells = l.split('\t'); if (cells.length === 1) cells = l.split(/\s{2,}|\|/);
+          cells = cells.map(s => s.replace(/\(.*?\)/g, '').trim());
+          if (cells.length > K.grades.length) cells = cells.slice(cells.length - K.grades.length);
+          const row = cfg.rates[keys[r]] = {};
+          K.grades.forEach((g, gi) => row[g.id] = parseNum(cells[gi] ?? ''));
+        });
+        dialog = null; status = 'Rate table filled'; render();
+      }
+      break;
+    }
+    case 'dclose': dialog = null; render(); break;
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && dialog) { dialog = null; render(); } });
+
+const start = d => {
+  if (d && d.cfg && d.cfg.v === 2) {
+    // The page was updated while open. Use the newly saved settings, and keep the old ones only as an unsaved draft.
+    const edited = d.base ? JSON.stringify(d.cfg) !== d.base : (d.hist || []).length > 0;
+    if (edited) {
+      cfg = d.cfg;
+      for (const q of cfg.questions) {
+        const now = SAVED.questions.find(x => x.id === q.id); if (!now) continue;
+        if (now.aidNote && q.aidNote == null) q.aidNote = now.aidNote;
+        if (q.choice && now.choice) q.choice = {...now.choice, ...q.choice};
+        if (!d.base) for (const o of q.options) { const g = now.options.find(x => x.id === o.id)?.grant; if (g && !o.grant) o.grant = clone(g); }
+      }
+    } else d.hist = [];
+    ans = d.ans || {}; hh = d.hh || {}; nKids = d.nKids || 0; kidGrades = d.kidGrades || []; admin = !!d.admin && !EMBED; tab = d.tab || 'questions'; preview = !!d.preview; hist = d.hist || []; }
+  render();
+};
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
